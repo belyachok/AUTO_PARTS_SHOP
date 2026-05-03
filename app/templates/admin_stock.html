@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📦 Складской учёт</h2>
+
+<h3>➕ Зафиксировать движение</h3>
+<form method="post" action="{{ url_for('admin.add_stock_movement') }}">
+    <label>Запчасть:</label><br>
+    <select name="part_id" required>
+        <option value="">Выберите запчасть</option>
+        {% for part in parts %}
+        <option value="{{ part.id }}">{{ part.name }} ({{ part.article }}) - остаток: {{ part.stock }}</option>
+        {% endfor %}
+    </select><br>
+    <label>Тип движения:</label><br>
+    <select name="movement_type" required>
+        <option value="приход">➕ Приход</option>
+        <option value="расход">➖ Расход</option>
+    </select><br>
+    <label>Количество:</label><br>
+    <input type="number" name="quantity" required><br>
+    <label>Причина:</label><br>
+    <input type="text" name="reason" required placeholder="Например: поставка от поставщика"><br>
+    <input type="submit" value="Зафиксировать">
+</form>
+
+<h3>📜 История движений</h3>
+<table>
+    <thead>
+        <tr><th>Дата</th><th>Запчасть</th><th>Тип</th><th>Кол-во</th><th>Причина</th><th>Кто</th></tr>
+    </thead>
+    <tbody>
+        {% for m in movements %}
+        <tr>
+            <td>{{ m.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>{{ m.part.name if m.part else '-' }} </td>
+            <td>{% if m.movement_type == 'приход' %}🟢 приход{% else %}🔴 расход{% endif %}</td>
+            <td>{{ m.quantity }}</td>
+            <td>{{ m.reason }}</td>
+            <td>{{ m.user.name if m.user else '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

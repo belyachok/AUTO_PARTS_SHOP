@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📦 Управление заказами (Сотрудник)</h2>
+
+{% if orders %}
+    <table>
+        <thead>
+            <tr><th>№</th><th>Клиент</th><th>Запчасть</th><th>Кол-во</th><th>Статус</th><th>Тип</th><th>Действие</th></tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td>#{{ o.id }}</td>
+                <td>{{ o.customer.name if o.customer else 'Unknown' }}<br><small>{{ o.customer.email if o.customer else '' }}</small></td>
+                <td>{{ o.part.name if o.part else 'Не найдено' }}</td>
+                <td>{{ o.quantity }}</td>
+                <td>
+                    {% if o.status == 'подтверждён' %}✅ подтверждён
+                    {% elif o.status == 'отправлен' %}📦 отправлен
+                    {% elif o.status == 'получен' %}📬 получен
+                    {% elif o.status == 'закрыт' %}✔️ закрыт
+                    {% else %}{{ o.status }}{% endif %}
+                </td>
+                <td>{% if o.is_preorder %}⏳ под заказ{% else %}✅ в наличии{% endif %}</td>
+                <td>
+                    {% if o.status == 'подтверждён' %}
+                        <a href="{{ url_for('employee.update_order', order_id=o.id) }}" class="btn" style="background: #17a2b8;">📦 Отправить</a>
+                    {% elif o.status == 'отправлен' %}
+                        <a href="{{ url_for('employee.update_order', order_id=o.id) }}" class="btn" style="background: #28a745;">✅ Подтвердить получение</a>
+                    {% elif o.status == 'получен' %}
+                        <a href="{{ url_for('employee.update_order', order_id=o.id) }}" class="btn" style="background: #6c757d;">✔️ Закрыть</a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Нет активных заказов.</p>
+{% endif %}
+{% endblock %}

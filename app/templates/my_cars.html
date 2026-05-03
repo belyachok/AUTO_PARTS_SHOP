@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🚙 Мои автомобили</h2>
+
+<h3>➕ Добавить автомобиль</h3>
+<form method="post">
+    <label>VIN номер:</label><br>
+    <input type="text" name="vin" placeholder="XTA12345678901234" required><br>
+    <label>Модель:</label><br>
+    <input type="text" name="model" placeholder="Lada Vesta" required><br>
+    <label>Год выпуска:</label><br>
+    <input type="number" name="year" placeholder="2023"><br>
+    <input type="submit" value="Добавить авто">
+</form>
+
+<h3>📋 Список моих автомобилей</h3>
+{% if cars %}
+    <table>
+        <thead>
+            <tr><th>VIN</th><th>Модель</th><th>Год</th><th>Гарантийный ремонт</th></tr>
+        </thead>
+        <tbody>
+            {% for c in cars %}
+            <tr>
+                <td>{{ c.vin }}</td>
+                <td>{{ c.model }}</td>
+                <td>{{ c.year }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('client.request_repair', car_id=c.id) }}">
+                        <input type="text" name="description" placeholder="Опишите проблему" required style="width: 250px;">
+                        <input type="submit" value="🔧 Запросить ремонт">
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>У вас пока нет добавленных автомобилей.</p>
+{% endif %}
+{% endblock %}

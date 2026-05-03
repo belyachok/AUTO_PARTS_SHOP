@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📝 Регистрация</h2>
+<form method="post">
+    <label>Email:</label><br>
+    <input type="email" name="email" required><br>
+    <label>Пароль:</label><br>
+    <input type="password" name="password" required><br>
+    <label>Имя:</label><br>
+    <input type="text" name="name" required><br>
+    <label>Телефон:</label><br>
+    <input type="text" name="phone"><br>
+    <input type="submit" value="Зарегистрироваться">
+</form>
+{% endblock %}

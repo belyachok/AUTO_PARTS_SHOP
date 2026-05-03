@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🔧 Управление ремонтами (Сотрудник)</h2>
+
+{% if repairs %}
+    <table>
+        <thead>
+            <tr><th>№</th><th>Клиент</th><th>Автомобиль</th><th>Описание</th><th>Статус</th><th>Действие</th></tr>
+        </thead>
+        <tbody>
+            {% for r in repairs %}
+            <tr>
+                <td>#{{ r.id }}</td>
+                <td>{{ r.client.name if r.client else 'Unknown' }}<br><small>{{ r.client.email if r.client else '' }}</small></td>
+                <td>{{ r.car.model if r.car else 'Неизвестно' }}<br><small>{{ r.car.vin if r.car else '' }}</small></td>
+                <td>{{ r.description }}</td>
+                <td>
+                    {% if r.status == 'принят' %}🆕 принят
+                    {% elif r.status == 'в работе' %}⚙️ в работе
+                    {% elif r.status == 'готов' %}✅ готов к выдаче
+                    {% elif r.status == 'закрыт' %}✔️ закрыт
+                    {% else %}{{ r.status }}{% endif %}
+                </td>
+                <td>
+                    {% if r.status == 'принят' %}
+                        <a href="{{ url_for('employee.update_repair', repair_id=r.id) }}" class="btn" style="background: #ffc107;">⚙️ В работу</a>
+                    {% elif r.status == 'в работе' %}
+                        <a href="{{ url_for('employee.update_repair', repair_id=r.id) }}" class="btn" style="background: #28a745;">✅ Завершить</a>
+                    {% elif r.status == 'готов' %}
+                        <a href="{{ url_for('employee.update_repair', repair_id=r.id) }}" class="btn" style="background: #6c757d;">📋 Выдать клиенту</a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Нет заявок на ремонт.</p>
+{% endif %}
+{% endblock %}

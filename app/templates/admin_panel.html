@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>👑 Админ-панель</h2>
+
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('admin.admin_panel') }}" class="btn">📊 Главная</a>
+    <a href="{{ url_for('admin.suppliers') }}" class="btn">🏭 Поставщики</a>
+    <a href="{{ url_for('admin.stock_movements') }}" class="btn">📦 Склад</a>
+    <a href="{{ url_for('admin.promotions') }}" class="btn">🏷️ Акции</a>
+</div>
+
+<!-- 👇 ДОБАВЬ ЭТИ ДВЕ СТРОЧКИ 👇 -->
+<div style="margin: 20px 0;">
+    <a href="{{ url_for('admin.export_orders') }}" class="btn" style="background: #28a745;">📎 Экспорт заказов (Excel)</a>
+    <a href="{{ url_for('admin.export_repairs') }}" class="btn" style="background: #28a745;">📎 Экспорт ремонтов (Excel)</a>
+</div>
+<hr>
+
+<h3>➕ Добавить запчасть</h3>
+<form method="post" action="{{ url_for('admin.add_part') }}">
+    <label>Название:</label><br>
+    <input type="text" name="name" required><br>
+    <label>Артикул:</label><br>
+    <input type="text" name="article" required><br>
+    <label>Цена (руб):</label><br>
+    <input type="number" step="0.01" name="price" required><br>
+    <label>Наличие (0 = под заказ):</label><br>
+    <input type="number" name="stock" value="0"><br>
+    <label>Совместимые модели (через запятую):</label><br>
+    <input type="text" name="compatible_models" placeholder="Vesta,Granta"><br>
+    <input type="submit" value="Добавить">
+</form>
+
+<h3>📦 Список запчастей</h3>
+<table>
+    <thead>
+        <tr><th>ID</th><th>Название</th><th>Артикул</th><th>Цена</th><th>Наличие</th><th>Удалить</th></tr>
+    </thead>
+    <tbody>
+        {% for p in parts %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.article }}</td>
+            <td>{{ p.price }} руб.</td>
+            <td>{% if p.stock > 0 %}{{ p.stock }} шт{% else %}под заказ{% endif %}</td>
+            <td><a href="{{ url_for('admin.delete_part', part_id=p.id) }}" onclick="return confirm('Удалить запчасть?')" style="color: red;">❌ Удалить</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>👥 Пользователи системы</h3>
+<table>
+    <thead>
+        <tr><th>ID</th><th>Email</th><th>Имя</th><th>Телефон</th><th>Роль</th></tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.name }}</td>
+            <td>{{ u.phone or '-' }}</td>
+            <td>
+                {% if u.role == 'admin' %}👑 Админ
+                {% elif u.role == 'employee' %}👔 Сотрудник
+                {% else %}👤 Клиент{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>📋 Все заказы</h3>
+<table><thead><tr><th>ID</th><th>Клиент</th><th>Запчасть</th><th>Статус</th></tr></thead><tbody>
+{% for o in orders %}
+<tr><td>{{ o.id }}</td><td>{{ o.customer.name if o.customer else '-' }}</td><td>{{ o.part.name if o.part else '-' }}</td><td>{{ o.status }}</td></tr>
+{% endfor %}
+</tbody></table>
+
+<h3>🔧 Все ремонты</h3>
+<table><thead><tr><th>ID</th><th>Клиент</th><th>Авто</th><th>Статус</th></tr></thead><tbody>
+{% for r in repairs %}
+<tr><td>{{ r.id }}</td><td>{{ r.client.name if r.client else '-' }}</td><td>{{ r.car.model if r.car else '-' }}</td><td>{{ r.status }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endblock %}

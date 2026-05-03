@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📦 Каталог запчастей</h2>
+
+<form method="get" style="margin-bottom: 20px;">
+    <input type="text" name="search" placeholder="🔍 Поиск по названию или артикулу" style="width: 300px;">
+    <input type="submit" value="Искать">
+</form>
+
+<table>
+    <thead>
+        <tr><th>Название</th><th>Артикул</th><th>Цена</th><th>Наличие</th><th>Совместимость</th><th></th></tr>
+    </thead>
+    <tbody>
+        {% for p in parts %}
+        <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.article }}</td>
+            <td><strong>{{ p.price }} руб.</strong></td>
+            <td>{% if p.stock > 0 %}✅ {{ p.stock }} шт{% else %}⏳ <strong>под заказ</strong>{% endif %}</td>
+            <td>{{ p.compatible_models or 'Все модели' }}</td>
+            <td><a href="{{ url_for('client.add_to_cart', part_id=p.id) }}" class="btn" style="background: #28a745;">🛒 В корзину</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

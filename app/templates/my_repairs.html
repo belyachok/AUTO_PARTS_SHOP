@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🔧 Мои заявки на ремонт</h2>
+
+{% if repairs %}
+    <table>
+        <thead>
+            <tr><th>№ заявки</th><th>Автомобиль</th><th>Описание</th><th>Статус</th><th>Дата</th></tr>
+        </thead>
+        <tbody>
+            {% for r in repairs %}
+            <tr>
+                <td>#{{ r.id }}</td>
+                <td>{{ r.car.model if r.car else 'Неизвестно' }} ({{ r.car.vin if r.car else '-' }})</td>
+                <td>{{ r.description }}</td>
+                <td>
+                    {% if r.status == 'принят' %}🆕 принят
+                    {% elif r.status == 'в работе' %}⚙️ в работе
+                    {% elif r.status == 'готов' %}✅ готов к выдаче
+                    {% elif r.status == 'закрыт' %}✔️ закрыт
+                    {% else %}{{ r.status }}{% endif %}
+                </td>
+                <td>{{ r.created_at.strftime('%d.%m.%Y') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>У вас пока нет заявок на ремонт.</p>
+{% endif %}
+{% endblock %}
